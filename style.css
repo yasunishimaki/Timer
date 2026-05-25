@@ -1,0 +1,828 @@
+/* ==========================================================================
+   1. CORE VARIABLES & THEMES
+   ========================================================================== */
+:root {
+  /* Fonts */
+  --font-jp: 'Noto Serif JP', serif;
+  --font-num: 'Montserrat', sans-serif;
+  --font-acc: 'Playfair Display', serif;
+
+  /* Common UI styling */
+  --border-radius-lg: 24px;
+  --border-radius-md: 16px;
+  --border-radius-sm: 8px;
+  --transition-normal: all 0.4s cubic-bezier(0.25, 0.8, 0.25, 1);
+  --transition-fast: all 0.2s ease;
+  --glass-blur: 16px;
+}
+
+/* Season: SPRING (春) */
+body.season-spring {
+  --bg-gradient: linear-gradient(135deg, #fbc2eb 0%, #a6c1ee 100%);
+  --ambient-light: rgba(255, 182, 193, 0.15);
+  --text-primary: #4a283d;
+  --text-muted: #7d5e71;
+  --accent-color: #ff6f91;
+  --accent-glow: rgba(255, 111, 145, 0.4);
+  --glass-bg: rgba(255, 255, 255, 0.35);
+  --glass-border: rgba(255, 255, 255, 0.45);
+  --glass-shadow: rgba(74, 40, 61, 0.1);
+  --progress-start: #ff9a9e;
+  --progress-end: #fecfef;
+}
+
+/* Season: SUMMER (夏) */
+body.season-summer {
+  --bg-gradient: linear-gradient(135deg, #0f2027 0%, #203a43 50%, #2c5364 100%);
+  --ambient-light: rgba(78, 205, 196, 0.1);
+  --text-primary: #e0f4f7;
+  --text-muted: #8ab8c2;
+  --accent-color: #4ecdc4;
+  --accent-glow: rgba(78, 205, 196, 0.5);
+  --glass-bg: rgba(15, 32, 39, 0.45);
+  --glass-border: rgba(255, 255, 255, 0.15);
+  --glass-shadow: rgba(0, 0, 0, 0.3);
+  --progress-start: #4ecdc4;
+  --progress-end: #556270;
+}
+
+/* Season: AUTUMN (秋) */
+body.season-autumn {
+  --bg-gradient: linear-gradient(135deg, #3a1c1c 0%, #5d2510 50%, #1a0808 100%);
+  --ambient-light: rgba(211, 84, 0, 0.15);
+  --text-primary: #faebdd;
+  --text-muted: #cca087;
+  --accent-color: #e67e22;
+  --accent-glow: rgba(230, 126, 34, 0.5);
+  --glass-bg: rgba(40, 18, 18, 0.55);
+  --glass-border: rgba(255, 255, 255, 0.12);
+  --glass-shadow: rgba(0, 0, 0, 0.4);
+  --progress-start: #d35400;
+  --progress-end: #c0392b;
+}
+
+/* Season: WINTER (冬) */
+body.season-winter {
+  --bg-gradient: linear-gradient(135deg, #0f2027 0%, #203a43 30%, #2c5364 70%, #e0eafc 100%);
+  --ambient-light: rgba(224, 234, 252, 0.1);
+  --text-primary: #f0f7fc;
+  --text-muted: #a3c2db;
+  --accent-color: #00d2ff;
+  --accent-glow: rgba(0, 210, 255, 0.4);
+  --glass-bg: rgba(12, 28, 37, 0.5);
+  --glass-border: rgba(255, 255, 255, 0.18);
+  --glass-shadow: rgba(0, 0, 0, 0.35);
+  --progress-start: #00d2ff;
+  --progress-end: #93a5cf;
+}
+
+/* ==========================================================================
+   2. GLOBAL STYLES & LAYOUT
+   ========================================================================== */
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+body {
+  font-family: var(--font-jp);
+  color: var(--text-primary);
+  min-height: 100vh;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  overflow-x: hidden;
+  transition: var(--transition-normal);
+  background: var(--bg-gradient);
+  background-size: 400% 400%;
+  animation: gradientShift 18s ease infinite;
+  position: relative;
+}
+
+@keyframes gradientShift {
+  0% { background-position: 0% 50%; }
+  50% { background-position: 100% 50%; }
+  100% { background-position: 0% 50%; }
+}
+
+/* Canvas background */
+#season-canvas {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100vw;
+  height: 100vh;
+  z-index: -2;
+  pointer-events: none;
+}
+
+/* Overlay for lighting effects */
+.ambient-overlay {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100vw;
+  height: 100vh;
+  background: var(--ambient-light);
+  mix-blend-mode: color-burn;
+  z-index: -1;
+  pointer-events: none;
+  transition: var(--transition-normal);
+}
+
+/* App wrapper */
+.app-container {
+  width: 100%;
+  max-width: 580px;
+  padding: 40px 20px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 32px;
+  z-index: 1;
+}
+
+/* ==========================================================================
+   3. HEADER & LOGO
+   ========================================================================== */
+.app-header {
+  text-align: center;
+}
+
+.logo-title {
+  font-size: 2rem;
+  font-weight: 300;
+  letter-spacing: 0.3em;
+  text-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+  margin-bottom: 8px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.logo-sub {
+  font-family: var(--font-acc);
+  font-size: 0.85rem;
+  font-style: italic;
+  letter-spacing: 0.25em;
+  margin-top: 4px;
+  opacity: 0.75;
+}
+
+.logo-desc {
+  font-size: 0.85rem;
+  opacity: 0.8;
+  letter-spacing: 0.15em;
+  font-weight: 200;
+}
+
+/* ==========================================================================
+   4. SEASON NAV / SWITCHER
+   ========================================================================== */
+.season-nav {
+  display: flex;
+  background: var(--glass-bg);
+  backdrop-filter: blur(var(--glass-blur));
+  -webkit-backdrop-filter: blur(var(--glass-blur));
+  border: 1px solid var(--glass-border);
+  border-radius: 40px;
+  padding: 6px;
+  box-shadow: 0 8px 32px var(--glass-shadow);
+  width: 100%;
+  justify-content: space-between;
+}
+
+.season-tab {
+  flex: 1;
+  background: transparent;
+  border: none;
+  color: var(--text-primary);
+  padding: 10px 8px;
+  border-radius: 30px;
+  cursor: pointer;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  transition: var(--transition-normal);
+  opacity: 0.65;
+  outline: none;
+}
+
+.season-tab:hover {
+  opacity: 1;
+  transform: translateY(-2px);
+}
+
+.season-tab.active {
+  background: var(--text-primary);
+  color: #fff;
+  opacity: 1;
+  font-weight: 600;
+  box-shadow: 0 4px 15px var(--accent-glow);
+}
+
+/* Active status color tweaks for spring since it's light theme */
+body.season-spring .season-tab.active {
+  color: #fff;
+  background: var(--accent-color);
+}
+
+.tab-jp {
+  font-size: 0.95rem;
+  letter-spacing: 0.1em;
+  font-weight: 400;
+}
+
+.tab-en {
+  font-family: var(--font-acc);
+  font-size: 0.65rem;
+  font-weight: 300;
+  text-transform: uppercase;
+  margin-top: 2px;
+}
+
+/* ==========================================================================
+   5. TIMER DISPLAY & CARD
+   ========================================================================== */
+.timer-card {
+  width: 100%;
+  background: var(--glass-bg);
+  backdrop-filter: blur(var(--glass-blur));
+  -webkit-backdrop-filter: blur(var(--glass-blur));
+  border: 1px solid var(--glass-border);
+  border-radius: var(--border-radius-lg);
+  padding: 40px 30px;
+  box-shadow: 0 20px 50px var(--glass-shadow);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 32px;
+  position: relative;
+  overflow: hidden;
+  transition: var(--transition-normal);
+}
+
+/* Glass panel light sweeps */
+.timer-card::before {
+  content: '';
+  position: absolute;
+  top: -50%;
+  left: -50%;
+  width: 200%;
+  height: 200%;
+  background: linear-gradient(45deg, transparent 45%, rgba(255,255,255,0.1) 50%, transparent 55%);
+  pointer-events: none;
+  animation: shine 8s infinite linear;
+}
+
+@keyframes shine {
+  0% { transform: translate(-30%, -30%) rotate(0deg); }
+  100% { transform: translate(30%, 30%) rotate(0deg); }
+}
+
+.timer-display-wrapper {
+  position: relative;
+  width: 300px;
+  height: 300px;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+}
+
+.progress-ring {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  transform: rotate(-90deg);
+}
+
+.progress-ring__track {
+  fill: transparent;
+  stroke: rgba(255, 255, 255, 0.08);
+  stroke-width: 8px;
+}
+
+body.season-spring .progress-ring__track {
+  stroke: rgba(74, 40, 61, 0.05);
+}
+
+.progress-ring__circle {
+  fill: transparent;
+  stroke: url(#ring-gradient);
+  stroke-width: 8px;
+  stroke-linecap: round;
+  transition: stroke-dashoffset 0.1s linear;
+  filter: drop-shadow(0 0 4px var(--accent-glow));
+}
+
+.timer-text-content {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  z-index: 2;
+  pointer-events: none;
+}
+
+.timer-status {
+  font-size: 0.85rem;
+  letter-spacing: 0.2em;
+  opacity: 0.7;
+  font-weight: 300;
+  margin-bottom: 8px;
+}
+
+.timer-time {
+  font-family: var(--font-num);
+  font-size: 3.2rem;
+  font-weight: 200;
+  letter-spacing: 0.05em;
+  display: flex;
+  align-items: center;
+}
+
+.time-part {
+  min-width: 1.6em;
+  text-align: center;
+}
+
+.time-colon {
+  opacity: 0.6;
+  animation: blink 2s infinite step-start;
+}
+
+.timer-card.paused .time-colon {
+  animation: none;
+}
+
+@keyframes blink {
+  50% { opacity: 0.2; }
+}
+
+.timer-season-label {
+  font-size: 0.8rem;
+  margin-top: 10px;
+  opacity: 0.6;
+  letter-spacing: 0.15em;
+  font-weight: 300;
+}
+
+/* ==========================================================================
+   6. QUICK ADJUST / ADD TIME CONTROLS
+   ========================================================================== */
+.quick-adjust-group {
+  display: flex;
+  gap: 12px;
+  width: 100%;
+  justify-content: center;
+}
+
+.btn-adjust {
+  background: rgba(255, 255, 255, 0.08);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  color: var(--text-primary);
+  padding: 8px 16px;
+  border-radius: 20px;
+  font-size: 0.85rem;
+  cursor: pointer;
+  transition: var(--transition-fast);
+  font-family: var(--font-jp);
+}
+
+body.season-spring .btn-adjust {
+  background: rgba(74, 40, 61, 0.05);
+  border-color: rgba(74, 40, 61, 0.1);
+}
+
+.btn-adjust:hover {
+  background: var(--text-primary);
+  color: #fff;
+  border-color: var(--text-primary);
+  transform: translateY(-2px);
+  box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+}
+
+body.season-spring .btn-adjust:hover {
+  background: var(--accent-color);
+  border-color: var(--accent-color);
+  color: #fff;
+}
+
+.btn-adjust:active {
+  transform: translateY(0);
+}
+
+/* ==========================================================================
+   7. CONTROL BUTTONS
+   ========================================================================== */
+.timer-controls {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  width: 100%;
+  gap: 16px;
+}
+
+.btn-control {
+  border: none;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  font-family: var(--font-jp);
+  font-weight: 500;
+  transition: var(--transition-normal);
+  outline: none;
+}
+
+.btn-primary {
+  flex: 2;
+  height: 60px;
+  border-radius: 30px;
+  background: var(--text-primary);
+  color: #fff;
+  font-size: 1.1rem;
+  letter-spacing: 0.25em;
+  box-shadow: 0 10px 25px rgba(0,0,0,0.15);
+  position: relative;
+  overflow: hidden;
+}
+
+body.season-spring .btn-primary {
+  background: var(--accent-color);
+  box-shadow: 0 10px 25px var(--accent-glow);
+}
+
+.btn-primary:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 12px 30px var(--accent-glow);
+  filter: brightness(1.05);
+}
+
+.btn-primary:active {
+  transform: translateY(-1px);
+}
+
+.btn-secondary {
+  flex: 1;
+  height: 52px;
+  border-radius: 26px;
+  background: rgba(255, 255, 255, 0.08);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  color: var(--text-primary);
+  font-size: 0.9rem;
+  letter-spacing: 0.1em;
+}
+
+body.season-spring .btn-secondary {
+  background: rgba(74, 40, 61, 0.05);
+  border-color: rgba(74, 40, 61, 0.1);
+}
+
+.btn-secondary:hover {
+  background: rgba(255, 255, 255, 0.18);
+  transform: translateY(-2px);
+}
+
+body.season-spring .btn-secondary:hover {
+  background: rgba(74, 40, 61, 0.1);
+}
+
+.btn-secondary:active {
+  transform: translateY(0);
+}
+
+.hidden {
+  display: none !important;
+}
+
+/* ==========================================================================
+   8. PRESETS SECTION
+   ========================================================================== */
+.presets-section {
+  width: 100%;
+}
+
+.section-title {
+  font-size: 1.05rem;
+  font-weight: 300;
+  letter-spacing: 0.2em;
+  margin-bottom: 16px;
+  text-align: center;
+  opacity: 0.85;
+}
+
+.presets-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 16px;
+}
+
+.preset-card {
+  background: var(--glass-bg);
+  backdrop-filter: blur(var(--glass-blur));
+  -webkit-backdrop-filter: blur(var(--glass-blur));
+  border: 1px solid var(--glass-border);
+  border-radius: var(--border-radius-md);
+  padding: 16px;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  text-align: left;
+  transition: var(--transition-normal);
+  box-shadow: 0 8px 24px var(--glass-shadow);
+  color: var(--text-primary);
+}
+
+.preset-card:hover {
+  transform: translateY(-4px) scale(1.02);
+  box-shadow: 0 12px 30px var(--accent-glow);
+  border-color: var(--accent-color);
+}
+
+.preset-icon {
+  font-size: 1.6rem;
+  line-height: 1;
+}
+
+.preset-info {
+  display: flex;
+  flex-direction: column;
+}
+
+.preset-name {
+  font-size: 0.9rem;
+  font-weight: 400;
+  letter-spacing: 0.05em;
+  margin-bottom: 2px;
+}
+
+.preset-time {
+  font-family: var(--font-num);
+  font-size: 0.8rem;
+  font-weight: 300;
+  opacity: 0.7;
+}
+
+/* ==========================================================================
+   9. MODAL WINDOWS
+   ========================================================================== */
+.modal-overlay {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100vw;
+  height: 100vh;
+  background: rgba(0, 0, 0, 0.4);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  z-index: 100;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.3s ease;
+}
+
+.modal-overlay.active {
+  opacity: 1;
+  pointer-events: all;
+}
+
+.modal-content {
+  width: 90%;
+  max-width: 400px;
+  border-radius: var(--border-radius-lg);
+  padding: 30px 24px;
+  text-align: center;
+  transform: scale(0.9) translateY(20px);
+  transition: transform 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+  box-shadow: 0 24px 60px rgba(0,0,0,0.3);
+}
+
+.modal-overlay.active .modal-content {
+  transform: scale(1) translateY(0);
+}
+
+.modal-title {
+  font-size: 1.2rem;
+  font-weight: 400;
+  letter-spacing: 0.15em;
+  margin-bottom: 24px;
+}
+
+.time-picker-grid {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 30px;
+}
+
+.picker-column {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+}
+
+.picker-column label {
+  font-size: 0.8rem;
+  opacity: 0.7;
+  letter-spacing: 0.1em;
+}
+
+.picker-column input {
+  font-family: var(--font-num);
+  font-size: 2.2rem;
+  font-weight: 200;
+  width: 80px;
+  height: 70px;
+  text-align: center;
+  background: rgba(255, 255, 255, 0.05);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  border-radius: var(--border-radius-sm);
+  color: var(--text-primary);
+  outline: none;
+  transition: var(--transition-fast);
+}
+
+body.season-spring .picker-column input {
+  background: rgba(74, 40, 61, 0.03);
+  border-color: rgba(74, 40, 61, 0.08);
+}
+
+.picker-column input:focus {
+  border-color: var(--accent-color);
+  box-shadow: 0 0 10px var(--accent-glow);
+  background: rgba(255, 255, 255, 0.1);
+}
+
+/* Hide input spinners */
+.picker-column input::-webkit-outer-spin-button,
+.picker-column input::-webkit-inner-spin-button {
+  -webkit-appearance: none;
+  margin: 0;
+}
+.picker-column input[type=number] {
+  -moz-appearance: textfield;
+}
+
+.picker-sep {
+  font-size: 2rem;
+  font-weight: 200;
+  margin-top: 24px;
+  opacity: 0.5;
+}
+
+.modal-actions {
+  display: flex;
+  gap: 16px;
+}
+
+.btn-modal {
+  flex: 1;
+  height: 48px;
+  border-radius: 24px;
+  border: none;
+  cursor: pointer;
+  font-family: var(--font-jp);
+  font-size: 0.95rem;
+  letter-spacing: 0.08em;
+  transition: var(--transition-normal);
+}
+
+.btn-cancel {
+  background: rgba(255, 255, 255, 0.06);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  color: var(--text-primary);
+}
+
+body.season-spring .btn-cancel {
+  background: rgba(74, 40, 61, 0.03);
+  border-color: rgba(74, 40, 61, 0.06);
+}
+
+.btn-cancel:hover {
+  background: rgba(255, 255, 255, 0.12);
+}
+
+.btn-apply {
+  background: var(--text-primary);
+  color: #fff;
+  font-weight: 600;
+}
+
+body.season-spring .btn-apply {
+  background: var(--accent-color);
+}
+
+.btn-apply:hover {
+  filter: brightness(1.15);
+  box-shadow: 0 6px 15px var(--accent-glow);
+}
+
+/* ==========================================================================
+   10. FOOTER & AUDIO CONTROLS
+   ========================================================================== */
+.app-footer {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+  opacity: 0.7;
+}
+
+.audio-control {
+  display: flex;
+  justify-content: center;
+}
+
+.btn-icon {
+  background: transparent;
+  border: none;
+  color: var(--text-primary);
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 0.8rem;
+  font-family: var(--font-jp);
+  transition: var(--transition-fast);
+  padding: 6px 12px;
+  border-radius: 15px;
+}
+
+.btn-icon:hover {
+  background: rgba(255,255,255,0.08);
+  opacity: 1;
+}
+
+body.season-spring .btn-icon:hover {
+  background: rgba(74, 40, 61, 0.05);
+}
+
+.copyright {
+  font-size: 0.75rem;
+  font-weight: 200;
+  letter-spacing: 0.05em;
+}
+
+/* ==========================================================================
+   11. RESPONSIVE DESIGN TWEAKS
+   ========================================================================== */
+@media (max-width: 480px) {
+  .app-container {
+    padding: 20px 12px;
+    gap: 20px;
+  }
+  
+  .logo-title {
+    font-size: 1.6rem;
+  }
+  
+  .timer-card {
+    padding: 24px 16px;
+    gap: 24px;
+  }
+  
+  .timer-display-wrapper {
+    width: 250px;
+    height: 250px;
+  }
+  
+  .timer-time {
+    font-size: 2.7rem;
+  }
+
+  .presets-grid {
+    grid-template-columns: 1fr;
+    gap: 12px;
+  }
+
+  .quick-adjust-group {
+    flex-wrap: wrap;
+  }
+
+  .btn-adjust {
+    padding: 6px 12px;
+    font-size: 0.8rem;
+  }
+}
+
+@keyframes alarmFlash {
+  0%, 100% {
+    box-shadow: 0 20px 50px var(--glass-shadow);
+    border-color: var(--glass-border);
+  }
+  50% {
+    box-shadow: 0 0 40px var(--accent-color);
+    border-color: var(--accent-color);
+  }
+}
